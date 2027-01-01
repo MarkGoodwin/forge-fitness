@@ -6,7 +6,7 @@ Needs Android 16 or later. Built and tested on an Android 17 emulator with a Pix
 
 ## Install
 
-Download `forge-1.0.apk` from the [latest release](https://github.com/MarkGoodwin/forge-fitness/releases/latest). It is an Android app. It does not run on an iPhone.
+Download `forge-1.1.apk` from the [latest release](https://github.com/MarkGoodwin/forge-fitness/releases/latest). It is an Android app. It does not run on an iPhone.
 
 **With a cable**
 
@@ -14,7 +14,7 @@ Download `forge-1.0.apk` from the [latest release](https://github.com/MarkGoodwi
 2. On the phone: Settings > About phone, tap Build number seven times.
 3. Settings > System > Developer options, turn on USB debugging.
 4. Connect the phone and accept the prompt on its screen.
-5. In the folder with the download, run `adb install -r forge-1.0.apk`
+5. In the folder with the download, run `adb install -r forge-1.1.apk`
 
 **Without a cable**
 
