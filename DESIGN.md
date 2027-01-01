@@ -85,6 +85,7 @@ The small mark is in Today's header. The full badge is on the welcome page and a
 - A change to the checklist or the plan shows "Undo" for a few seconds.
 - One-handed mode puts one button at least 96 dp tall at the bottom, for the next set.
 - Today asks one question at a time, below the checklist.
+- The daily quote has a card on Today, under the score. Its attribution is a link, marked with an icon as well as the accent color.
 - Leaving an editor asks first, only when something changed.
 - Deleting history asks first and names what will be deleted.
 - Empty screens say what will appear there and offer the action that fills them.

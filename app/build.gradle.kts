@@ -19,8 +19,8 @@ android {
         applicationId = "dev.forge.fitness"
         minSdk = 36
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.0"
+        versionCode = 10
+        versionName = "1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resValue("string", "app_name", providers.gradleProperty("forge.appName").get())
     }

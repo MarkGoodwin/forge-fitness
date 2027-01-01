@@ -1,6 +1,7 @@
 package dev.forge.fitness
 
 import android.Manifest
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.room.testing.MigrationTestHelper
@@ -33,7 +34,9 @@ class JourneyTest {
     @After fun close() { if (::scenario.isInitialized) scenario.close() }
 
     private fun open() { scenario = ActivityScenario.launch(MainActivity::class.java) }
-    private fun see(text: String) = rule.waitUntilAtLeastOneExists(hasText(text, substring = true), 5_000)
+    private fun see(text: String) = try { rule.waitUntilAtLeastOneExists(hasText(text, substring = true), 5_000) } catch (e: ComposeTimeoutException) {
+        throw AssertionError("No \"$text\". On screen: " + rule.onAllNodes(hasText("", substring = true)).fetchSemanticsNodes().map { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString() }, e)
+    }
     private fun tap(text: String) { see(text); rule.onAllNodesWithText(text).filterToOne(hasClickAction()).performClick() }
     private fun tapLabel(label: String) { rule.waitUntilAtLeastOneExists(hasContentDescription(label), 5_000); rule.onAllNodesWithContentDescription(label).onFirst().performClick() }
 
@@ -125,7 +128,7 @@ class JourneyTest {
     @Test fun newUsersGetAWalkthroughTheyCanSkip() {
         runBlocking { app.settings.update { it.copy(welcomed = false, level = Level.INTERMEDIATE) } }
         open(); see("Six short steps"); tap("Show me how"); see("Step 1 of 6"); tapLabel("Beginner"); tap("Next")
-        rule.onNode(hasSetTextAction()).performTextInput("180"); tap("Next"); tapLabel("Practice: Push-ups"); see("That is all it takes")
+        rule.onNode(hasSetTextAction()).performTextInput("180"); rule.waitForIdle(); Thread.sleep(600); tap("Next"); tapLabel("Practice: Push-ups"); see("That is all it takes")
         rule.runOnIdle { scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() } }; see("Step 2 of 6"); tap("Next"); tap("Next"); see("Step 4 of 6"); tap("Skip")
         see("What do you want to do every day?")
         runBlocking { assertTrue(app.settings.get().welcomed); assertEquals(Level.BEGINNER, app.settings.get().level); assertEquals(180.0, app.metrics.all.first().single().value, 0.0); assertTrue(app.activities.activities.first().isEmpty()) }
@@ -215,7 +218,7 @@ class JourneyTest {
         rule.onNode(hasText("Wrist or hand")).performScrollTo().performClick(); rule.onNode(hasText("Add step")).performScrollTo().performClick(); tap("Push day")
         rule.onNodeWithContentDescription("Fewer times").performScrollTo().performClick(); tap("Save plan")
         rule.onNodeWithContentDescription("Add injury").performScrollTo().performClick(); tap("Wrist or hand"); rule.onAllNodes(hasText("Wrist plan") and hasClickAction()).onLast().performScrollTo().performClick(); rule.onNode(hasText("Save injury")).performScrollTo().performClick()
-        tapLabel("Back"); tapLabel("Back"); see("Wrist plan, step 1 of 1. 0 of 2 done"); tap("Start"); see("0 of 4 sets")
+        tapLabel("Back"); see("How to use Forge"); rule.waitUntilExactlyOneExists(hasContentDescription("Back"), 5_000); tapLabel("Back"); see("Wrist plan, step 1 of 1. 0 of 2 done"); tap("Start"); see("0 of 4 sets")
         runBlocking { val w = app.workouts.observe(app.workouts.open.first()!!.id).first()!!; assertTrue(w.exercises.none { it.row.skipped }); w.exercises[0].sets.forEach { app.workouts.completeSet(it.copy(reps = 8)) }; app.workouts.finish(w.session.id)
             assertEquals(1, app.recovery.first().single().progress.done) }
     }
@@ -273,7 +276,7 @@ class JourneyTest {
         runBlocking { app.activities.save(Activity(name = "Stretch"), ScheduleType.DAYS, 127, "", null) }
         open(); tap("Stretch"); tap("Edit activity"); see("Save activity"); tapLabel("Back"); see("Bad day or time off")
         tap("Stretch"); tap("Edit activity"); rule.waitUntilAtLeastOneExists(hasText("Stretch") and hasSetTextAction(), 5_000); rule.onNode(hasText("Stretch") and hasSetTextAction()).performTextReplacement("Yoga")
-        scenario.recreate(); tapLabel("Back"); see("Leave without saving?"); tap("Cancel"); tapLabel("Back"); tap("Leave"); see("Bad day or time off")
+        scenario.recreate(); see("Yoga"); tapLabel("Back"); see("Leave without saving?"); tap("Cancel"); tapLabel("Back"); tap("Leave"); see("Bad day or time off")
         assertEquals("Stretch", runBlocking { app.activities.activities.first().single().name })
     }
 
@@ -300,6 +303,22 @@ class JourneyTest {
         rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("7 days")); tap("7 days"); rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasContentDescription("Completion by day chart", substring = true))
     }
 
+    @Test fun theDailyQuoteStaysCanBeFavoritedAndIsListed() {
+        val q = runBlocking { app.quotes.on(app.activities.today()).first().quotes.single().quote }
+        open(); see(q.quote); see(q.attribution); rule.waitUntilAtLeastOneExists(hasContentDescription("Add to favorites"), 5_000)
+        scenario.recreate(); see(q.quote); tapLabel("Add to favorites"); rule.waitUntilAtLeastOneExists(hasContentDescription("Remove from favorites"), 5_000)
+        tapLabel("Past quotes"); see("Past quotes"); see(q.quote); tap("Sports figures"); see("No quote from this group"); tap(q.kind.label); see(q.quote)
+        tap("Favorites"); see(q.quote); tapLabel("Remove from favorites"); see("None of your favorites")
+    }
+
+    @Test fun moreQuotesAreOneTapOrSwipeAway() {
+        fun today() = runBlocking { app.quotes.on(app.activities.today()).first().quotes.map { it.quote.quote } }
+        val first = today().single(); open(); see(first)
+        tapLabel("Next quote"); see("2 of 2 today"); see(today()[1]); rule.onNodeWithTag("quote").performTouchInput { swipeLeft() }; see("3 of 3 today"); see(today()[2])
+        rule.onNodeWithTag("quote").performTouchInput { swipeRight() }; see("2 of 3 today"); tapLabel("Previous quote"); see("Daily inspiration"); see(first)
+        scenario.close(); open(); see(first); tapLabel("Past quotes"); see(today()[2])
+    }
+
     @Test fun iconButtonsAndRowsAreBigEnoughAndNamed() {
         runBlocking { SampleData.fill(app) }
         open()
@@ -324,6 +343,13 @@ class JourneyTest {
 class MigrationTest {
     @get:Rule val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), ForgeDatabase::class.java)
 
+    /** An early build of 1.1 had one quote a day. */
+    @Test fun aQuotePerDayBecomesTheFirstOfTheDay() {
+        val name = "migration-quotes"; helper.createDatabase(name, 7).use { it.execSQL("INSERT INTO quote_days (date, quoteId) VALUES ('2027-01-01', 'forge-001')") }
+        helper.runMigrationsAndValidate(name, 8, true, *ForgeDatabase.MIGRATIONS).use { db -> db.query("SELECT quoteId, position FROM quote_days").use { c -> assertTrue(c.moveToFirst()); assertEquals("forge-001" to 0, c.getString(0) to c.getInt(1)); assertEquals(1, c.count) } }
+        ApplicationProvider.getApplicationContext<ForgeApp>().deleteDatabase(name)
+    }
+
     @Test fun exportedSchemaMatchesTheCodeAndKeepsRows() {
         val name = "migration-test"
         helper.createDatabase(name, 1).use { it.execSQL("INSERT INTO body_metrics (id, type, date, amount, unit, notes) VALUES ('m', 'WEIGHT', '2027-01-01', 180.5, 'lb', '')")
@@ -339,6 +365,7 @@ class MigrationTest {
             assertNull(db.library().exercise("e")!!.stepWeight); assertEquals("", db.sessions().exercise("x")!!.planSets); assertFalse(db.sessions().session("w")!!.easy); db.misc().upsertInjury(Injury(area = "KNEE", started = "2027-01-01")); assertEquals(1, db.misc().injuries().size); db.presets().upsert(Preset(name = "P")); assertEquals(1, db.presets().observeAll().first().size)
             assertFalse(db.library().exercise("e")!!.favorite); assertFalse(db.sessions().set("g")!!.hurt); db.sessions().session("w")!!.let { assertNull(it.level); assertNull(it.shortTo); assertFalse(it.full) }; assertNull(db.misc().injuries().single().planId)
             CareRepository(db).run { pause(PauseKind.VACATION); setMinimum(java.time.LocalDate.now(), "a"); saveGoal(Goal(kind = GoalKind.REPS, exerciseId = "e", target = 20.0, due = "2027-06-01", created = "2027-01-01")); saveTest(SeasonTest("a", "2027-01-01", TestPoint.START, 9.0, "reps", "2027-01-01")); savePlan(RecoveryPlan(name = "P", area = "KNEE"), emptyList())
-                assertEquals(listOf(1, 1, 1, 1, 1), listOf(pauses.first().size, minimumDays.first().size, goals.first().size, tests.first().size, recovery.first().size)) } } } finally { db.close(); context.deleteDatabase(name) }
+                assertEquals(listOf(1, 1, 1, 1, 1), listOf(pauses.first().size, minimumDays.first().size, goals.first().size, tests.first().size, recovery.first().size)) }
+            db.quotes().upsertDay(QuoteDay("2027-01-01", "forge-001")); db.quotes().addFavorite(FavoriteQuote("forge-001", 1)); assertEquals(1 to 1, db.quotes().days().size to db.quotes().observeFavorites().first().size) } } finally { db.close(); context.deleteDatabase(name) }
     }
 }

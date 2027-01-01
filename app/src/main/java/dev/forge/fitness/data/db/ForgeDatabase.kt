@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    version = 6,
+    version = 8,
     exportSchema = true,
     entities = [
         Exercise::class, ExerciseMuscle::class, ExerciseSubstitution::class,
@@ -19,6 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BodyMetric::class, Injury::class, WidgetConfig::class, WidgetActivity::class,
         ImportBatch::class, ImportItem::class,
         Pause::class, MinimumDay::class, Goal::class, SeasonTest::class, RecoveryPlan::class, RecoveryStage::class,
+        QuoteDay::class, FavoriteQuote::class,
     ],
 )
 abstract class ForgeDatabase : RoomDatabase() {
@@ -29,6 +30,7 @@ abstract class ForgeDatabase : RoomDatabase() {
     abstract fun presets(): PresetDao
     abstract fun misc(): MiscDao
     abstract fun care(): CareDao
+    abstract fun quotes(): QuoteDao
     abstract fun backup(): BackupDao
 
     companion object {
@@ -82,7 +84,21 @@ abstract class ForgeDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_recovery_stages_templateId` ON `recovery_stages` (`templateId`)")
             }
         }
-        val MIGRATIONS = arrayOf<Migration>(TO_2, TO_3, TO_4, TO_5, TO_6)
+        private val TO_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `quote_days` (`date` TEXT NOT NULL, `quoteId` TEXT NOT NULL, PRIMARY KEY(`date`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `favorite_quotes` (`quoteId` TEXT NOT NULL, `addedAt` INTEGER NOT NULL, PRIMARY KEY(`quoteId`))")
+            }
+        }
+        private val TO_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE `quote_days_new` (`date` TEXT NOT NULL, `quoteId` TEXT NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`date`, `position`))")
+                db.execSQL("INSERT INTO quote_days_new (date, quoteId, position) SELECT date, quoteId, 0 FROM quote_days")
+                db.execSQL("DROP TABLE quote_days")
+                db.execSQL("ALTER TABLE quote_days_new RENAME TO quote_days")
+            }
+        }
+        val MIGRATIONS = arrayOf<Migration>(TO_2, TO_3, TO_4, TO_5, TO_6, TO_7, TO_8)
 
         // No destructive fallback, on purpose: a missing migration must fail loudly, not erase history.
         fun open(context: Context): ForgeDatabase =

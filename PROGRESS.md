@@ -1,6 +1,6 @@
 # Progress
 
-As of January 1, 2027, version 1.0. It comes after 1.5.0, the last private build, and has version code 8.
+As of January 1, 2027, version 1.1. It adds the daily quote and has version code 10.
 
 ## Left to do
 
@@ -12,6 +12,12 @@ Ideas for what to build next are ranked in [REVIEW.md](REVIEW.md).
 ## The library file
 
 The library is a private file and is not in this repository. Keep its workout and activity keys the same when you change it, so an import updates what is there. `docs/example-library.json` shows the format.
+
+## The quotes
+
+`app/src/main/assets/forge_quotes.json` holds 150 quotes, and 95 of them are from the NIV Bible. On January 1, 2027 all 95 were compared with the text on Bible Gateway, and the words matched. The `source_status` field in the file still says they are unchecked, because the file is kept as it was supplied.
+
+Still to do: read the terms at https://www.biblica.com/permissions/. The copyright notice is at the end of the Quotes screen. Its wording was not checked against that page.
 
 ## Known limits
 

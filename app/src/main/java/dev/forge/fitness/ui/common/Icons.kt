@@ -46,6 +46,7 @@ object ForgeIcons {
     private const val EYE = "M3,12c3,-4 6,-6 9,-6s6,2 9,6c-3,4 -6,6 -9,6s-6,-2 -9,-6z"
     val Show = icon("show", EYE, circle(12, 12, 2))
     val Hide = icon("hide", EYE, "M5,19L19,5")
+    val Link = icon("link", "M14,4h6v6M20,4l-9,9", "M18,14v6H4V6h6")
     val File = icon("file", "M6,3h8l4,4v14H6z", "M9,12h6M9,16h6")
 
     /** Icons a user can pick for an activity. Keys are saved in the database. */

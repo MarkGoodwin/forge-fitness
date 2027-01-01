@@ -29,6 +29,7 @@ import dev.forge.fitness.ui.common.ForgeIcons
 import dev.forge.fitness.ui.theme.Forge
 import dev.forge.fitness.ui.history.*
 import dev.forge.fitness.ui.progress.*
+import dev.forge.fitness.ui.quotes.QuoteList
 import dev.forge.fitness.ui.settings.*
 import dev.forge.fitness.ui.today.*
 import dev.forge.fitness.ui.train.*
@@ -53,6 +54,7 @@ val LocalSettings = staticCompositionLocalOf { Settings() }
 @Serializable object MetricsRoute
 @Serializable object YouRoute
 @Serializable object GuideRoute
+@Serializable object QuotesRoute
 @Serializable data class RecoveryRoute(val id: String? = null)
 /** One program to read, start or stop. */
 @Serializable data class ProgramRoute(val id: String)
@@ -124,6 +126,7 @@ fun ForgeRoot(app: ForgeApp, go: String? = null, onGone: () -> Unit = {}, nav: N
                         { t, m -> vm.start(t, minutes = m) { nav.navigate(WorkoutRoute) } }, app.workouts::lengths, { ids -> vm.startAll(ids) { nav.navigate(WorkoutRoute) } }, vm::restartProgram,
                         { vm.setMinimum(s.date, it) }, vm::timeOff, vm::back, vm::levelUp, vm::levelLater, { nav.navigate(DataRoute) }, vm::backupLater,
                         { id, start -> season = "$id|$start" }, { t -> vm.start(t, recovery = true) { nav.navigate(WorkoutRoute) } }, vm::skipTest,
+                        vm::favoriteQuote, vm::moreQuotes, { nav.navigate(QuotesRoute) },
                     ), p)
                     season?.let { SeasonSheet(app, it.substringBefore('|'), it.substringAfter('|')) { season = null } }
                 }
@@ -146,6 +149,7 @@ fun ForgeRoot(app: ForgeApp, go: String? = null, onGone: () -> Unit = {}, nav: N
             composable<ProgressRoute> { ProgressScreen(app, viewModel { ProgressModel(app) }, { nav.navigate(SessionRoute(it)) }, { nav.navigate(MetricsRoute) }, p) }
             composable<SettingsRoute> { SettingsScreen(app, { nav.navigate(ActivitiesRoute) }, { nav.navigate(DataRoute) }, { nav.navigate(MetricsRoute) }, { nav.navigate(YouRoute) }, { nav.navigate(GuideRoute) }, back) }
             composable<GuideRoute> { Walkthrough(app, setup = false) { import -> back(); if (import) nav.navigate(ImportRoute) } }
+            composable<QuotesRoute> { QuoteList(app, back) }
             composable<YouRoute> { YouScreen(app, { nav.navigate(RecoveryRoute(it)) }, { nav.navigate(WorkoutRoute) }, back) }
             composable<RecoveryRoute> { val id = it.toRoute<RecoveryRoute>().id; RecoveryEditor(app, viewModel { RecoveryEditorModel(app, id) }, { nav.navigate(TemplateEditRoute()) }, back) }
             composable<WorkoutRoute> { ActiveWorkout(app, back) { id -> nav.navigate(SessionRoute(id)) { popUpTo<WorkoutRoute> { inclusive = true } } } }

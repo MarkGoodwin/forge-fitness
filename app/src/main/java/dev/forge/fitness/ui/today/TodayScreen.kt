@@ -26,6 +26,7 @@ import dev.forge.fitness.data.db.*
 import dev.forge.fitness.domain.*
 import dev.forge.fitness.ui.LocalSettings
 import dev.forge.fitness.ui.common.*
+import dev.forge.fitness.ui.quotes.QuoteCard
 import dev.forge.fitness.ui.theme.Forge
 import dev.forge.fitness.ui.train.WorkoutChoices
 import java.time.LocalDate
@@ -40,6 +41,7 @@ class TodayActions(
     val setMinimum: (String?) -> Unit = {}, val timeOff: (PauseKind, LocalDate) -> Unit = { _, _ -> }, val back: () -> Unit = {},
     val levelUp: (Level) -> Unit = {}, val levelLater: () -> Unit = {}, val backup: () -> Unit = {}, val backupLater: () -> Unit = {},
     val season: (String, String) -> Unit = { _, _ -> }, val startRecovery: (String) -> Unit = {}, val skipTest: (SeasonSummary) -> Unit = {},
+    val favoriteQuote: (String, Boolean) -> Unit = { _, _ -> }, val moreQuotes: (LocalDate, Int) -> Unit = { _, _ -> }, val quotes: () -> Unit = {},
 )
 
 private val dayMonth = DateTimeFormatter.ofPattern("MMMM d")
@@ -54,6 +56,7 @@ fun TodayScreen(s: TodayState, a: TodayActions, padding: PaddingValues) {
         item { Header(s, a) }
         item { WeekStrip(s, a.pick) }
         if (s.day.items.isNotEmpty()) item { Score(s, a) { resting = true } }
+        if (s.date == s.today) s.quotes?.let { q -> item(key = "quote") { QuoteCard(q, a.favoriteQuote, a.moreQuotes, a.quotes) } }
         s.milestone?.let { n -> item { Milestone(n) } }
         item { WorkoutRow(s, a) { choosing = true } }
         if (s.date == s.today) items(s.recovery, { "recovery-" + it.injury.id }) { RecoveryRow(it, s, a) }

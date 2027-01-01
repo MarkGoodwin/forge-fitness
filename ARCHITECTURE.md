@@ -11,8 +11,8 @@
 | Folder | Holds |
 |---|---|
 | `domain/` | Pure rules: schedules, streaks, volume, records, suggested weights, levels, injuries, recovery, goals, seasons, sets per muscle, countdown, workout search, chart ranges |
-| `data/db/` | 29 tables, queries, schema version 6 |
-| `data/repo/` | Activities, library, programs, presets, workouts, body measurements and injuries, time off, goals, season tests, recovery plans |
+| `data/db/` | 31 tables, queries, schema version 8 |
+| `data/repo/` | Activities, library, programs, presets, workouts, body measurements and injuries, time off, goals, season tests, recovery plans, daily quotes |
 | `data/transfer/` | Backup, library import and export, CSV |
 | `ui/` | Screens, grouped by tab |
 | `widget/` | Both widgets and their settings screen |
@@ -42,6 +42,9 @@
 - **The countdown runs in the app, not in the screen.** It keeps going when you look at another screen, and checks off each set through the repository.
 - **Goals, seasons and recovery progress are not stored.** Only the goal, the two tests and the plan are. The rest is worked out from the workouts and the checklist.
 - **What belongs to one phone stays out of backups:** the last backup date, the dailies being run, and questions you answered "not yet".
+
+- **Quotes ship with the app** in `assets/forge_quotes.json`, which is shown as written. The database holds only which quotes each day had, and the favorites, by id. So an id must never change or be reused.
+- **The quote for a day is saved on the first look.** It is the first one in the file that was never shown, or else the one shown longest ago. Quotes you page to are saved the same way, after it, so they do not come back as a later quote of the day.
 
 - **The logo** is cut from one source picture by `scripts/make-logo.py` into the launcher icon, its one-color version, the small mark and the full badge.
 

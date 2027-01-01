@@ -542,3 +542,12 @@ data class ImportItem(
     /** Hash of the imported content, to tell unchanged from changed next time. */
     val contentHash: String,
 )
+
+/** A quote shown on one day. Position 0 is the quote of the day, and the ones you paged to come after it. Quotes themselves are in `assets/forge_quotes.json`. */
+@Serializable
+@Entity(tableName = "quote_days", primaryKeys = ["date", "position"])
+data class QuoteDay(val date: String, val quoteId: String, val position: Int = 0)
+
+@Serializable
+@Entity(tableName = "favorite_quotes")
+data class FavoriteQuote(@PrimaryKey val quoteId: String, val addedAt: Long)

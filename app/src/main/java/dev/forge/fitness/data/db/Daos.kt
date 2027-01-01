@@ -186,3 +186,14 @@ interface MiscDao {
     @Query("SELECT i.* FROM import_items i JOIN import_batches b ON b.id = i.batchId WHERE i.kind = :kind AND i.importKey = :key ORDER BY b.importedAt DESC LIMIT 1")
     suspend fun lastImport(kind: String, key: String): ImportItem?
 }
+
+@Dao
+interface QuoteDao {
+    @Query("SELECT * FROM quote_days WHERE date = :date ORDER BY position") fun observeDay(date: String): Flow<List<QuoteDay>>
+    @Query("SELECT * FROM quote_days ORDER BY date DESC, position DESC") fun observeDays(): Flow<List<QuoteDay>>
+    @Query("SELECT * FROM quote_days") suspend fun days(): List<QuoteDay>
+    @Upsert suspend fun upsertDay(day: QuoteDay)
+    @Query("SELECT * FROM favorite_quotes ORDER BY addedAt DESC") fun observeFavorites(): Flow<List<FavoriteQuote>>
+    @Upsert suspend fun addFavorite(row: FavoriteQuote)
+    @Query("DELETE FROM favorite_quotes WHERE quoteId = :id") suspend fun removeFavorite(id: String)
+}

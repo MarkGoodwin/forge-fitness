@@ -55,6 +55,10 @@ interface BackupDao {
     @Insert suspend fun insertRecoveryPlan(rows: List<RecoveryPlan>)
     @Query("SELECT * FROM recovery_stages") suspend fun recoveryStages(): List<RecoveryStage>
     @Insert suspend fun insertRecoveryStage(rows: List<RecoveryStage>)
+    @Query("SELECT * FROM quote_days") suspend fun quoteDays(): List<QuoteDay>
+    @Insert suspend fun insertQuoteDay(rows: List<QuoteDay>)
+    @Query("SELECT * FROM favorite_quotes") suspend fun favoriteQuotes(): List<FavoriteQuote>
+    @Insert suspend fun insertFavoriteQuote(rows: List<FavoriteQuote>)
     @Query("SELECT * FROM import_batches") suspend fun importBatches(): List<ImportBatch>
     @Insert suspend fun insertImportBatch(rows: List<ImportBatch>)
     @Query("SELECT * FROM import_items") suspend fun importItems(): List<ImportItem>

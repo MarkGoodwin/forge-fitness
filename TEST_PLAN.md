@@ -2,8 +2,8 @@
 
 ## Automatic
 
-`scripts/check.sh`: 132 unit tests, all passing on January 1, 2027.
-`scripts/device-tests.sh`: 28 device tests on an Android 17 emulator, all passing on the same day.
+`scripts/check.sh`: 139 unit tests, all passing on January 1, 2027.
+`scripts/device-tests.sh`: 31 device tests on an Android 17 emulator, all passing on the same day.
 
 | Area | Where |
 |---|---|
@@ -21,12 +21,14 @@
 | Countdown steps, rest and spoken words | `CountdownTest` |
 | Recovery plans, goals, sets per muscle, seasons, next level, shorter workouts, groups on Train | `CareTest` |
 | Undo, countdown weights, a run of dailies, hurt sets, goals, recovery, adding to deleting a program | `JourneyTest` (device) |
+| Daily quote: no repeats in 150 days, more quotes on one day, same quote after a restart, backups, the 150 entries | `QuoteTest` |
+| Daily quote on Today, paging, favorites, past quotes and filters | `JourneyTest` (device) |
 | Color contrast in both themes and all five colors | `ContrastTest` |
 | Widget rows that fit, next midnight | `WidgetLogicTest` |
 | Checklist and widget in step, workout through to history, editing, charts, touch size and labels | `JourneyTest` (device) |
 | Database opens from the saved schema and keeps its rows | `MigrationTest` (device) |
 
-The migration test goes from schema version 1 to 6. `JourneyTest` also records a suggested weight with one tap and finds a workout by muscle.
+The migration test goes from schema version 1 to 8, and from 7 to 8 with a saved quote. `JourneyTest` also records a suggested weight with one tap and finds a workout by muscle.
 
 ## Checked by hand on the emulator
 
@@ -45,6 +47,7 @@ The migration test goes from schema version 1 to 6. `JourneyTest` also records a
 | Update from 1.3.0 to 1.4.0 keeps the checks and the workout in progress | Pass |
 | Update from 1.4.0 to 1.5.0 keeps the checks and the workout in progress, and the walkthrough does not appear | Pass |
 | Update from 1.5.0 to 1.0 opens with the finished workouts, the day's check, the seasons and the workout in progress | Pass |
+| Update from 1.0 to an early build of 1.1, then to 1.1, keeps the checks and the quote of the day | Pass |
 | A large private library file on Train: 42 dailies in one line; choose, start and edit a program | Pass |
 | Evening reminder arrives, and the lock screen hides the details | Pass |
 | 3 × 3 widget in light and dark, and after changing the color | Pass |

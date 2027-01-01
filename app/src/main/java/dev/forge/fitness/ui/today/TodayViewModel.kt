@@ -6,6 +6,7 @@ import dev.forge.fitness.ForgeApp
 import dev.forge.fitness.Undo
 import dev.forge.fitness.data.db.*
 import dev.forge.fitness.data.repo.PlannedDay
+import dev.forge.fitness.data.repo.DayQuotes
 import dev.forge.fitness.domain.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -30,6 +31,8 @@ data class TodayState(
     val seasons: List<SeasonSummary> = emptyList(),
     val recovery: List<RecoveryNow> = emptyList(),
     val testsSkipped: Set<String> = emptySet(),
+    /** Today's quotes, whichever day you are looking at. */
+    val quotes: DayQuotes? = null,
 ) {
     val minimum = holds.minimums.find { it.date == date.toString() }?.let { m -> day.items.find { it.activity.id == m.activityId } }
     /** A minimum day now would be the third in a week. */
@@ -73,7 +76,7 @@ class TodayViewModel(private val app: ForgeApp) : ViewModel() {
                 val due = o.remind && (past.first != null && past.first.toString() <= week0) && (saved == null || saved <= week0) && o.phone.backupLater.let { it == null || it <= week0 }
                 TodayState(today, date, day, week, past.streak, w.plan, w.open, Days.mainWorkouts(w.done.filter { x -> o.recovery.none { r -> r.detail.steps.any { it.template.id == x.templateId } } }, day.items, w.plan.template?.id, past = date < today), w.templates, w.thirdEasy, Body.active(past.holds.injuries), past.holds, o.finished, o.next, if (due) saved.orEmpty() else null, o.seasons, o.recovery, o.phone.testsSkipped)
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        }.combine(app.today.flatMapLatest(app.quotes::on)) { s, q -> s.copy(quotes = q) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private data class Past(val holds: Holds, val streak: Streak, val first: LocalDate?)
     private data class Other(val seasons: List<SeasonSummary>, val recovery: List<RecoveryNow>, val finished: Program?, val next: Level?, val remind: Boolean, val phone: dev.forge.fitness.data.PhoneState)
@@ -97,6 +100,8 @@ class TodayViewModel(private val app: ForgeApp) : ViewModel() {
     fun add(id: String, date: LocalDate, delta: Double) = change(id, date) { app.activities.add(id, date, delta) }
     fun setAmount(id: String, date: LocalDate, amount: Double) = change(id, date) { app.activities.setAmount(id, date, amount) }
     fun skip(id: String, date: LocalDate, skipped: Boolean) = change(id, date) { app.activities.setSkipped(id, date, skipped) }
+    fun favoriteQuote(id: String, on: Boolean) = act { app.quotes.setFavorite(id, on) }
+    fun moreQuotes(date: LocalDate, have: Int) = act { app.quotes.more(date, have) }
     fun startSeason(id: String) = act { app.activities.startSeason(id) }
     private fun plan(date: LocalDate, change: suspend () -> String) = act { app.changePlan(date, change) }
     fun setWorkout(date: LocalDate, templateId: String) = plan(date) { app.programs.setWorkout(date, templateId); "Workout changed" }

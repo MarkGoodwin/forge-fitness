@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1, January 1, 2027
+
+- A quote for each day on Today. There are 150, and none comes back until you have seen them all. Days you do not open the app use none up.
+- Swipe the card or tap the arrows to read more quotes. The quote of the day stays first.
+- Tap the name under a quote to open its source in the browser. Everything else works without a connection.
+- Star a quote to keep it. The clock button lists past quotes and favorites, which you can filter by Scripture, Christian figures, inspirational figures and sports figures.
+- Backups include favorites and past quotes. Older backups still work.
+
 ## 1.0, January 1, 2027
 
 The first public release. Versions 1.0.0 to 1.5.0 below were private test builds. This one installs over them and keeps your data.

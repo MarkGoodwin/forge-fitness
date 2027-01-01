@@ -29,6 +29,7 @@ class ForgeApp : Application() {
     val presets by lazy { PresetRepository(db, programs, activities) }
     val metrics by lazy { MetricRepository(db) }
     val care by lazy { CareRepository(db, onChanged = ::refreshWidgets) }
+    val quotes by lazy { QuoteRepository(db) { assets.open(QuoteRepository.FILE).bufferedReader().use { it.readText() } } }
     val restAlarm by lazy { RestAlarmScheduler(this) }
     val backup by lazy { BackupManager(this, db, settings) }
     val importer by lazy { LibraryImporter(db, library, activities) }

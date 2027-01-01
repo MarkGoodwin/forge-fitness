@@ -28,6 +28,10 @@ A new install opens with a short walkthrough. Skip it on any page. To see it aga
 
 Settings has five colors, one-handed mode, the countdown voice and the evening reminder. The reminder is off until you turn it on. It comes only when something on your list is still open.
 
+## Daily quote
+
+Today shows one quote a day. Swipe it or use the arrows to read more. Tap the name to open its source in the browser. The star keeps a quote, and the clock button lists past quotes and favorites.
+
 ## Widgets
 
 1. In Forge: Settings > Widgets, then choose 2 × 2 or 3 × 3. You can also add them from the home screen's widget list.

@@ -50,6 +50,8 @@ data class BackupData(
     val seasonTests: List<SeasonTest> = emptyList(),
     val recoveryPlans: List<RecoveryPlan> = emptyList(),
     val recoveryStages: List<RecoveryStage> = emptyList(),
+    val quoteDays: List<QuoteDay> = emptyList(),
+    val favoriteQuotes: List<FavoriteQuote> = emptyList(),
 ) {
     val summary get() = listOf(count(workoutSessions.size, "workout"), count(activityRecords.size, "activity record"), count(workoutTemplates.size, "workout template")).joinToString()
 }
@@ -89,6 +91,8 @@ class BackupManager(private val context: Context, private val db: ForgeDatabase,
         dao.seasonTests(),
         dao.recoveryPlans(),
         dao.recoveryStages(),
+        dao.quoteDays(),
+        dao.favoriteQuotes(),
     ) }
 
     suspend fun export(): String = json.encodeToString(BackupFile(FORMAT, VERSION, Instant.now().toString(), BuildConfig.VERSION_NAME, settings.get(), snapshot()))
@@ -146,6 +150,8 @@ class BackupManager(private val context: Context, private val db: ForgeDatabase,
                 dao.insertSeasonTest(d.seasonTests)
                 dao.insertRecoveryPlan(d.recoveryPlans)
                 dao.insertRecoveryStage(d.recoveryStages)
+                dao.insertQuoteDay(d.quoteDays)
+                dao.insertFavoriteQuote(d.favoriteQuotes)
                 val ids = d.activities.map { it.id }.toSet()
                 dao.insertWidgetActivity(widgets.filter { it.activityId in ids })
             }
@@ -175,7 +181,7 @@ class BackupManager(private val context: Context, private val db: ForgeDatabase,
         const val VERSION = 1
         private const val MAX_BYTES = 100 * 1024 * 1024
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        private val TABLES = listOf("exercises", "exercise_muscles", "exercise_substitutions", "workout_templates", "template_blocks", "template_exercises", "planned_sets", "programs", "program_days", "schedule_overrides", "workout_sessions", "session_exercises", "logged_sets", "activities", "activity_schedules", "activity_records", "body_metrics", "import_batches", "import_items", "presets", "injuries", "pauses", "minimum_days", "goals", "season_tests", "recovery_plans", "recovery_stages")
+        private val TABLES = listOf("exercises", "exercise_muscles", "exercise_substitutions", "workout_templates", "template_blocks", "template_exercises", "planned_sets", "programs", "program_days", "schedule_overrides", "workout_sessions", "session_exercises", "logged_sets", "activities", "activity_schedules", "activity_records", "body_metrics", "import_batches", "import_items", "presets", "injuries", "pauses", "minimum_days", "goals", "season_tests", "recovery_plans", "recovery_stages", "quote_days", "favorite_quotes")
     }
 }
 
