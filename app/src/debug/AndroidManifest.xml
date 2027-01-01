@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only. Callable from adb, which holds DUMP; other apps do not. -->
+        <receiver android:name=".SampleDataReceiver" android:exported="true" android:permission="android.permission.DUMP">
+            <intent-filter><action android:name="dev.forge.fitness.SAMPLE_DATA" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

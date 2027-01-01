@@ -1,0 +1,144 @@
+{
+  "format": "forge-library",
+  "version": 3,
+  "title": "Example library",
+  "sources": [
+    {
+      "id": "example",
+      "title": "Example document"
+    }
+  ],
+  "exercises": [
+    {
+      "key": "squat",
+      "name": "Goblet squat",
+      "primaryMuscle": "Quads",
+      "secondaryMuscles": [
+        "Glutes"
+      ],
+      "equipment": "Dumbbell",
+      "step": 5,
+      "stepUnit": "LB",
+      "instructions": "Hold one dumbbell against your chest. Sit down between your hips, then stand up."
+    },
+    {
+      "key": "pushup",
+      "name": "Push-up",
+      "primaryMuscle": "Chest",
+      "tracking": "REPS"
+    },
+    {
+      "key": "plank",
+      "name": "Plank",
+      "primaryMuscle": "Core",
+      "tracking": "DURATION"
+    }
+  ],
+  "workouts": [
+    {
+      "key": "example-full-body",
+      "name": "Example full body",
+      "source": {
+        "id": "example",
+        "location": "page 1"
+      },
+      "review": [
+        "Rest between sets is not stated."
+      ],
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "squat",
+              "sets": [
+                {
+                  "count": 3,
+                  "repMin": 8,
+                  "repMax": 10,
+                  "rpe": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SUPERSET",
+          "restSec": 60,
+          "exercises": [
+            {
+              "exercise": "pushup",
+              "sets": [
+                {
+                  "count": 2,
+                  "repMin": 10,
+                  "toFailure": true
+                }
+              ]
+            },
+            {
+              "exercise": "plank",
+              "sets": [
+                {
+                  "count": 2,
+                  "durationSec": 45
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "programs": [
+    {
+      "key": "example-program",
+      "name": "Example program",
+      "mode": "ROTATING",
+      "days": [
+        {
+          "workout": "example-full-body"
+        },
+        {
+          "label": "Rest"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "key": "example-walk",
+      "name": "Evening walk",
+      "icon": "walk",
+      "tracking": "DURATION",
+      "unit": "min",
+      "target": 20,
+      "increment": 5,
+      "selectedByDefault": false
+    }
+  ],
+  "presets": [
+    {
+      "key": "example-preset",
+      "name": "Example preset",
+      "program": "example-program",
+      "activities": [
+        "example-walk"
+      ]
+    }
+  ],
+  "recovery": [
+    {
+      "key": "example-recovery",
+      "name": "Easy return",
+      "area": "KNEE",
+      "notes": "An example, not medical advice. Use what your doctor or physical therapist gives you.",
+      "stages": [
+        {
+          "workout": "example-full-body",
+          "sessions": 3,
+          "notes": "Light, and only as deep as it does not hurt"
+        }
+      ]
+    }
+  ]
+}
